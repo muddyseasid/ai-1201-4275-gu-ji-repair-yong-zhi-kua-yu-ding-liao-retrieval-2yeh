@@ -48,14 +48,32 @@ def rewrite(frame, rows):
     cleaned = normalized
     cleaned = strip_facets(frame, cleaned)
     dictionary = resolve_glossary(rows, frame.demand.scope, frame.demand.at)
-    expansions, triggered, cycles = resolve_terms(cleaned, dictionary, matcher)
-    clue_tokens = (token for form in (cleaned, *expansions) for token in terms(form))
+    inherited, transition = followup_language(frame, cleaned, dictionary)
+    effective = phrase(' '.join(part for part in (inherited, cleaned) if part))
+    expansions, triggered, cycles = resolve_terms(effective, dictionary, matcher)
+    clue_tokens = (token for form in (effective, *expansions) for token in terms(form))
     frame.fiber_terms = tuple(dict.fromkeys(clue_tokens))[:40]
-    frame.supplier_trace['rewritten'] = cleaned
+    frame.supplier_trace['rewritten'] = effective
     frame.supplier_trace['glossary_rules'] = triggered
+    frame.supplier_trace['remember'] = effective
+    if transition:
+        frame.supplier_trace['thread_clue'] = transition
     if cycles:
         frame.rejected_sheets['alias_cycle_stopped'] += len(cycles)
     annotate(frame, normalized, expansions)
+
+
+def followup_language(frame, cleaned, dictionary):
+    # 同工单续查：未重报纤维时沿用上一查的用纸语种；写明纤维时丢掉旧线索。
+    if not frame.demand.thread or not frame.previous_order:
+        return '', None
+    previous = frame.previous_order.get('clue')
+    if not isinstance(previous, str) or not previous.strip():
+        return '', None
+    if any(matcher(cleaned, form) for form in dictionary):
+        frame.internal['fiber_switch'] = True
+        return '', 'replaced'
+    return phrase(previous), 'carried'
 
 
 def normalize(demand):

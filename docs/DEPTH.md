@@ -25,3 +25,6 @@
 | TRAP-14 | 同一批内重复业务键被一并隔离。 | `src/repairpaper/bilingual_pulp/service.py` | `tests/test_bilingual_pulp.py::TestBusinessRules::test_reject_duplicate_references` |
 | TRAP-20 | 存在环时只保留已经确定的最短合法路径。 | `src/repairpaper/fiber_alias_graph/transitions.py` | `tests/test_fiber_alias_graph.py::TestBusinessRules::test_transfer_cycle` |
 | TRAP-36 | 封顶等于下限时计算有效余量，禁止除零。 | `src/repairpaper/paper_tolerances/decisions.py` | `tests/test_paper_tolerances.py::TestBusinessRules::test_degenerate_capacity_range` |
+| TRAP-61 | 同工单续查只补规格时沿用上一查的用纸语种，写明词表纤维即丢掉旧线索。 | `src/repairpaper/bilingual_pulp/rewrite.py` | `tests/test_thread_followup.py::TestFollowupLanguage::test_carried_clue_merges_previous_language` |
+| TRAP-62 | 续查写明新纤维后，新纤维纸排在原纤维纸前面。 | `src/repairpaper/conservation_order/publication.py` | `tests/test_thread_followup.py::TestThreadFollowup::test_stated_new_fiber_ranks_ahead_of_original` |
+| TRAP-63 | 词表更新使旧简称失效后，续查按当前词表重新解析线索，不能再用旧释义签单。 | `src/repairpaper/bilingual_pulp/rewrite.py` | `tests/test_thread_followup.py::TestThreadFollowup::test_glossary_update_blocks_stale_abbreviation` |

@@ -32,6 +32,11 @@ def select_representatives(frame, versions):
 def operational_priority(option, frame):
     at = frame.demand.at
     request = frame.demand.material_specs
+    if frame.internal.get('fiber_switch'):
+        # 续查写明新纤维后，命中新纤维用语的纸排在原纤维纸前面。
+        unstated = not option.material_specs.get('matched')
+        return (unstated, len(option.material_specs.get('transfer_path', ())),
+                -option.material_specs.get('operating_slack', 0), -option.score, option.ref)
     return (len(option.material_specs.get('transfer_path', ())), -option.material_specs.get('operating_slack', 0), -option.score, option.ref)
 
 
